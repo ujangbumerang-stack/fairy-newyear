@@ -12,7 +12,7 @@ body{height:100vh;height:100dvh;overflow:hidden;font-family:Quicksand,sans-serif
 background:linear-gradient(#8e6bbf,#e79ac4 48%,#ffd3dc 80%,#ffeede)}
 canvas{position:fixed;inset:0;touch-action:none}
 h1{position:fixed;top:5vh;left:16px;right:16px;text-align:center;font:400 clamp(34px,10vw,56px)/1.15 'Great Vibes',cursive;color:#fff;text-shadow:0 0 18px #ff69b4}
-#panel{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(92%,420px);max-height:56vh;overflow:auto;text-align:center;line-height:1.7;
+#panel{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(92%,420px);max-height:56vh;overflow:auto;text-align:center;line-height:1.7;
 padding:18px;border-radius:28px;background:#fff6fae0;border:1px solid #e8c27a;box-shadow:0 10px 34px #8b3a7a55}
 h2{font:400 28px 'Great Vibes',cursive}
 button,a{display:inline-block;margin-top:12px;padding:12px 22px;border:0;border-radius:30px;font:700 15px Quicksand,sans-serif;color:#fff;background:linear-gradient(120deg,#f06aab,#b77ad8);text-decoration:none;cursor:pointer}
@@ -50,7 +50,12 @@ h1 b{display:block;font:400 clamp(72px,24vw,120px)/1.25 'Pinyon Script',cursive;
 #vignette{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,#0000 50%,#2a0f3599)}
 .bar{position:fixed;left:0;right:0;top:0;height:7vh;background:#1d0b24;z-index:2;pointer-events:none;transform:translateY(-100%);transition:transform 1s ease}
 .bar.low{top:auto;bottom:0;transform:translateY(100%)}
-.cine .bar{transform:none}
+.bar,#vignette{display:none}
+*{-webkit-tap-highlight-color:transparent}
+#moon{-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#moon::after{content:"";position:absolute;inset:-45px -35px -55px -65px;border-radius:50%}
+#moon:focus:not(:focus-visible){outline:none}
+#panel{top:63vh;bottom:auto;max-height:calc(37vh - 60px);padding:12px 18px}
 h1,#panel{z-index:3}
 #letter{z-index:5}
 #letter article{background-color:#ecd9b4;background-size:100% 100%;box-shadow:none;color:#3f2418;text-shadow:0 0 1px #3f241855;font-family:'IM Fell English',serif}
@@ -83,10 +88,10 @@ body.intro.starry #stars{opacity:1}
 <!-- GANTI ISI DI SINI. Jumlah peri dan bunga mengikuti jumlah item di "bunga". -->
 <script type="application/json" id="data">
 {
-  "penerima": "Moreven",
+  "penerima": "Maha",
   "pengirim": "@Gaanggers",
   "pembuka": [
-    "Hey, Moreven.",
+    "Hey, Maha.",
     "Before this year slips away…",
     "look up for a second."
   ],
@@ -115,8 +120,13 @@ body.intro.starry #stars{opacity:1}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 let DATA;
-try { DATA = JSON.parse(document.getElementById('data').textContent); }
-catch(e){ document.getElementById('story').textContent = 'JSON-nya salah format: cek koma dan tanda kutip.'; document.getElementById('story').classList.add('show'); throw e; }
+try {
+  // toleran terhadap enter di dalam teks dan koma berlebih
+  const raw = document.getElementById('data').textContent.replace(/[\u00a0\u200b\ufeff]/g, ' ').replace(/"(?:[^"\\]|\\.)*"/g, m => m.replace(/\r?\n/g, '\\n')).replace(/,\s*([}\]])/g, '$1');
+  try { DATA = JSON.parse(raw); }
+  catch { DATA = JSON.parse(raw.replace(/([{\[,:]\s*)[\u201c\u201d]/g, '$1"').replace(/[\u201c\u201d](\s*[:,}\]])/g, '"$1')); }
+}
+catch(e){ document.getElementById('panel').hidden = true; document.getElementById('story').textContent = 'JSON salah format: ' + e.message; document.getElementById('story').classList.add('show'); throw e; }
 const N = DATA.bunga.length;
 const $ = s => document.querySelector(s), T = THREE, V = (x,y,z) => new T.Vector3(x,y,z);
 const R = new T.WebGLRenderer({antialias:true, alpha:true});
@@ -373,9 +383,9 @@ let dist = 20, swing = 0;
   const inJar = stage === 'load' || stage === 'intro' || stage === 'jar';
   if(stage !== 'intro') jar.position.y += (0-jar.position.y)*dt*1.6;
   const close = stage === 'garden' && t < focusUntil, base = Math.max(8, 5/cam.aspect);
-  if(close) goal.set(focus.position.x*.7, focus.position.y-.3, 0); else goal.set(0, inJar ? -.7 : finale ? -6 : -7, 0);
+  if(close) goal.set(focus.position.x*.5, focus.position.y-.9, 0); else goal.set(0, inJar ? -.7 : finale ? -6 : -7, 0);
   look.lerp(goal, dt*(stage === 'out' ? 1.1 : 1.8));
-  const zoom = stage === 'load' ? 1.6 : stage === 'jar' ? 1-taps*.09 : stage === 'out' ? 1.2 : close ? .66 : finale ? 1.12 : 1;
+  const zoom = stage === 'load' ? 1.6 : stage === 'jar' ? 1-taps*.09 : stage === 'out' ? 1.2 : close ? .84 : finale ? 1.12 : 1;
   dist += (base*zoom-dist)*dt*1.3;
   const orbit = stage === 'out' ? .9 : stage === 'fly' ? .6 : Math.sin(t*.25)*.07;
   swing += (orbit-swing)*dt*1.2;
