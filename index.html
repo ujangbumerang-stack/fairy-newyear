@@ -51,6 +51,9 @@ h1 b{display:block;font:400 clamp(72px,24vw,120px)/1.25 'Pinyon Script',cursive;
 .bar{position:fixed;left:0;right:0;top:0;height:7vh;background:#1d0b24;z-index:2;pointer-events:none;transform:translateY(-100%);transition:transform 1s ease}
 .bar.low{top:auto;bottom:0;transform:translateY(100%)}
 .bar,#vignette{display:none}
+body.done #panel{bottom:calc(58px + env(safe-area-inset-bottom,0px));padding:6px 14px}
+body.done #panel h2{font-size:17px}
+body.done #panel p{font-size:14px}
 body{isolation:isolate}
 body:not(.intro) #moon,#stars{z-index:-1}
 *{-webkit-tap-highlight-color:transparent}
@@ -337,7 +340,7 @@ function wish(){
   };
 }
 function end(){
-  stage = 'end'; finale = true; chime(); scene.remove(butterfly);
+  stage = 'end'; finale = true; chime(); document.body.classList.add('done'); scene.remove(butterfly);
   $('#title').replaceChildren(el('small','Happy New Year 2027'), el('b', D.penerima));
   panel('There’s one more thing', 'A letter, sealed for you.', 'Open the letter', openLetter);
 }
@@ -388,7 +391,7 @@ let dist = 20, swing = 0;
   const inJar = stage === 'load' || stage === 'intro' || stage === 'jar';
   if(stage !== 'intro') jar.position.y += (0-jar.position.y)*dt*1.6;
   const close = stage === 'garden' && t < focusUntil, base = Math.max(8, 5/cam.aspect);
-  if(close) goal.set(focus.position.x*.5, focus.position.y-1.4, 0); else goal.set(0, inJar ? -.7 : finale ? -6 : -7.7, 0);
+  if(close) goal.set(focus.position.x*.5, focus.position.y-1.4, 0); else goal.set(0, inJar ? -.7 : finale ? -8.2 : -7.7, 0);
   look.lerp(goal, dt*(stage === 'out' ? 1.1 : 1.8));
   const zoom = stage === 'load' ? 1.6 : stage === 'jar' ? 1-taps*.09 : stage === 'out' ? 1.2 : close ? .84 : finale ? 1.12 : 1;
   dist += (base*zoom-dist)*dt*1.3;
