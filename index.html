@@ -416,17 +416,23 @@ let dist = 20, swing = 0;
     if(stage !== 'intro' && Math.random() < .025) spark(p.position);
   }); fairy.scale.setScalar(inJar ? .7 : 1);
   wings.forEach((w,i) => w.rotation.y = Math.sin(t*18)*.8*(i?-1:1));
-  flowers.forEach((f,i) => { f.open += (f.target-f.open)*dt*1.8; f.rotation.y = t*.15+i; f.scale.setScalar(fs*(finale ? .88 : 1)*(f.target ? 1.08 : 1+Math.sin(t*3+i)*.06)); f.petals.forEach(p => p.rotation.x = .12 + p.userData.spread*f.open); });
+  flowers.forEach((f,i) => { f.open += (f.target-f.open)*dt*1.8; f.rotation.y = t*.15+i;
+    f.home ??= f.position.clone(); f.big ??= 1;
+    if(finale) f.position.lerp(V(f.home.x*.86, -6.2+(f.home.y+6.2)*.85+.2, 0), dt*2);
+    f.big += ((finale ? (N <= 3 ? 1.25 : 1.05) : 1)-f.big)*dt*2;
+    f.scale.setScalar(fs*f.big*(f.target ? 1.08 : 1+Math.sin(t*3+i)*.06)); f.petals.forEach(p => p.rotation.x = .12 + p.userData.spread*f.open); });
   if(finale){
     // bunga selalu di ruang kosong antara nama dan kotak teks, di layar ukuran apa pun
     const top = $('#title').getBoundingClientRect().bottom + 8, bottom = $('#panel').getBoundingClientRect().top - 8;
-    const rowH = Math.max(40, bottom-top)/rows, colW = Math.min(innerWidth/cols, rowH*1.7);
+    // dibuat jadi buket: bunga besar, saling menempel, di tengah ruang kosong
+    const h = Math.max(80, bottom-top), d = Math.min(innerWidth*.98/(cols-(cols-1)*.14), h/(.72*(rows-1)+.86));
     flowers.forEach((f,i) => {
       const row = Math.floor(i/cols), inRow = Math.min(cols, N-row*cols);
-      const x = innerWidth/2 + (i%cols-(inRow-1)/2)*colW, y = top + (row+.5)*rowH;
+      const x = innerWidth/2 + (i%cols-(inRow-1)/2)*d*.84, y = (top+bottom)/2 + (row-(rows-1)/2)*d*.68;
       const spot = pointAt({clientX:x, clientY:y}), unit = pointAt({clientX:x, clientY:y+100}).distanceTo(spot)/100;
+      spot.z += row*.35;
       f.position.lerp(spot, Math.min(1, dt*3));
-      f.scale.setScalar(Math.min(rowH, colW)*.42*unit);
+      f.scale.setScalar(d/1.75*unit);
     });
   }
   if(butterfly && stage === 'fly'){ butterfly.position.y += dt*1.7; butterfly.position.x = Math.sin(t*3)*.7; butterfly.wings.forEach((w,i) => w.rotation.y = Math.sin(t*14)*1*(i?-1:1)); }
